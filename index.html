@@ -38,12 +38,12 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  button, a { font: inherit; }
+  button, a, input, select { font: inherit; }
   button { cursor: pointer; }
   .topbar {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 14px 24px;
+    padding: 12px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -59,7 +59,7 @@
   }
   .brand h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.2px; }
   .brand .sub { color: var(--text-3); font-size: 12px; margin-top: 1px; }
-  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .btn {
     border: 1px solid var(--border-strong); background: var(--surface);
     color: var(--text); padding: 7px 13px; border-radius: 8px;
@@ -69,20 +69,20 @@
   .btn:hover { border-color: var(--accent); color: var(--accent); }
   .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn-primary:hover { background: #244fb5; border-color: #244fb5; color: #fff; }
-  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary:disabled { opacity: .55; cursor: wait; }
   .btn-ghost { border-color: transparent; color: var(--text-2); }
   .btn-ghost:hover { background: var(--pending-soft); border-color: transparent; color: var(--text); }
   .btn-sm { padding: 5px 10px; font-size: 12px; }
 
   .notice {
     background: #f0f4ff; border-bottom: 1px solid #dce5fb;
-    color: #3b5180; font-size: 12.5px; padding: 9px 24px;
+    color: #3b5180; font-size: 12.5px; padding: 8px 24px;
     display: flex; align-items: flex-start; gap: 8px;
   }
   .notice b { color: #25417d; }
   .app {
     display: grid; grid-template-columns: minmax(340px, 44%) minmax(420px, 56%);
-    gap: 16px; padding: 16px 20px 20px; height: calc(100vh - 118px);
+    gap: 16px; padding: 14px 20px 18px; height: calc(100vh - 112px);
     min-height: 620px;
   }
   .pane {
@@ -91,7 +91,7 @@
     display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   }
   .pane-head {
-    padding: 13px 18px; border-bottom: 1px solid var(--border);
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     background: var(--surface-2); flex-shrink: 0;
   }
@@ -148,9 +148,36 @@
   }
   .source-miss.show { display: block; }
 
+  /* 模型设置 */
+  .settings {
+    border-bottom: 1px solid var(--border); background: #f8faff; flex-shrink: 0;
+  }
+  .settings-head {
+    padding: 9px 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px; color: var(--text-2); cursor: pointer;
+  }
+  .settings-head b { color: var(--text); margin-right: 8px; }
+  .settings-head .hint { color: var(--text-3); }
+  .settings-body { padding: 0 18px 12px; display: grid; gap: 8px; }
+  .settings-body.collapsed { display: none; }
+  .field-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .field-row label { font-size: 12px; color: var(--text-2); min-width: 52px; }
+  .field-row input, .field-row select {
+    border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface);
+    color: var(--text); padding: 5px 9px; font-size: 12.5px; outline: none;
+  }
+  .field-row input:focus, .field-row select:focus { border-color: var(--accent); }
+  .field-row select { min-width: 150px; }
+  .field-row input[type="password"], .field-row input[type="text"] { flex: 1; min-width: 160px; }
+  .settings-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: var(--text-3);
+  }
+  .settings-foot .ready { color: var(--ok); }
+
   /* 工作台 */
   .toolbar {
-    padding: 11px 18px; border-bottom: 1px solid var(--border);
+    padding: 10px 18px; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     flex-shrink: 0; background: var(--surface);
   }
@@ -166,16 +193,30 @@
   .dot.warn { background: var(--warn); }
   .dot.err { background: var(--err); }
 
-  .empty {
-    text-align: center; padding: 70px 24px; color: var(--text-3);
+  .gen-status {
+    margin: 12px 18px 0; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
+    display: none; flex-shrink: 0; border: 1px solid var(--border);
   }
+  .gen-status.show { display: block; }
+  .gen-status.info { background: #f0f4ff; border-color: #dce5fb; color: #3b5180; }
+  .gen-status.err { background: var(--err-soft); border-color: #f4c9ca; color: #8f2a2e; }
+  .gen-status.ok { background: var(--ok-soft); border-color: #b8e5d2; color: #126646; }
+  .spinner {
+    display: inline-block; width: 11px; height: 11px; border: 2px solid #b9c9f4;
+    border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite;
+    vertical-align: -1px; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty { text-align: center; padding: 46px 24px; color: var(--text-3); }
   .empty .icon {
     width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px;
     background: var(--accent-soft); color: var(--accent);
     display: grid; place-items: center; font-size: 24px;
   }
   .empty h3 { margin: 0 0 6px; color: var(--text); font-size: 15px; }
-  .empty p { margin: 0 0 18px; font-size: 13px; }
+  .empty p { margin: 0 0 16px; font-size: 13px; }
+  .empty .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .steps { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
   .step {
     font-size: 12px; color: var(--text-2); background: var(--surface-2);
@@ -183,9 +224,7 @@
   }
   .step b { color: var(--accent); margin-right: 4px; }
 
-  .draft-title {
-    font-size: 17px; font-weight: 700; line-height: 1.5; margin: 0 0 4px;
-  }
+  .draft-title { font-size: 17px; font-weight: 700; line-height: 1.5; margin: 0 0 4px; }
   .draft-meta { font-size: 12px; color: var(--text-3); margin-bottom: 14px; }
   .draft-body p { margin: 0 0 13px; color: #2b3240; font-size: 14px; line-height: 1.95; }
   .claim {
@@ -221,7 +260,7 @@
   .final-banner b { display: block; margin-bottom: 2px; font-size: 13px; }
 
   .check-card {
-    margin: 16px 18px 0; border: 1px solid var(--border); border-radius: 10px;
+    margin: 14px 18px 0; border: 1px solid var(--border); border-radius: 10px;
     background: var(--surface-2); overflow: hidden; display: none; flex-shrink: 0;
     box-shadow: 0 3px 12px rgba(25,35,60,.06);
   }
@@ -248,9 +287,9 @@
   .check-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
   .checklist-wrap {
-    padding: 14px 18px 18px; border-top: 1px solid var(--border);
+    padding: 12px 18px 16px; border-top: 1px solid var(--border);
     background: var(--surface-2); flex-shrink: 0;
-    max-height: 230px; display: flex; flex-direction: column;
+    max-height: 220px; display: flex; flex-direction: column;
   }
   .checklist-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -288,13 +327,14 @@
     <div class="logo">核</div>
     <div>
       <h1>科普文案 · 原文核对原型</h1>
-      <div class="sub">生成后点回论文原文，逐条核对「数字」与「适用人群」</div>
+      <div class="sub">大模型生成科普文案 → 点回论文原文，逐条核对「数字」与「适用人群」</div>
     </div>
   </div>
   <div class="top-actions">
-    <a class="btn" href="https://kns.cnki.net/kcms2/article/abstract?v=6_6FmTHiC_O5HUlQAIUDBNQkd1CAfOtLWY8Kt5oCuopjHcCLI3F8ycc2owrzXzZ4g5gRuhbgrhft6MeQVXKm_U0BMWEXpwEzlJTtL8Jd1fVnheV743x9yd93_lnYHVnF-m5ImoSYkrinQfQ-86KLixvqnWAanpB7CEpJmxu0OlE=&amp;uniplatform=NZKPT" target="_blank" rel="noopener">打开知网原文 ↗</a>
+    <a class="btn" href="https://kns.cnki.net/kcms2/article/abstract?v=6_6FmTHiC_O5HUlQAIUDBNQkd1CAfOtLWY8Kt5oCuopjHcCLI3F8ycc2owrzXzZ4g5gRuhbgrhft6MeQVXKm_U0BMWEXpwEzlJTtL8Jd1fVnheV743x9yd93_lnYHVnF-m5ImoSYkrinQfQ-86KLixvqnWAanpB7CEpJmxu0OlE=&amp;uniplatform=NZKPT" target="_blank" rel="noopener">知网原文 ↗</a>
     <button class="btn btn-ghost" id="resetBtn">重置</button>
-    <button class="btn btn-primary" id="generateBtn">生成科普文案</button>
+    <button class="btn" id="demoBtn">演示草稿</button>
+    <button class="btn btn-primary" id="generateBtn">大模型生成科普文案</button>
   </div>
 </header>
 
@@ -340,8 +380,38 @@
   <section class="pane">
     <div class="pane-head">
       <div class="pane-title">科普文案工作台 <span class="pill" id="stagePill">待生成</span></div>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-sm" id="finalBtn" disabled>一键采用建议并生成定稿</button>
+      <button class="btn btn-sm" id="finalBtn" disabled>一键采用建议并生成定稿</button>
+    </div>
+
+    <div class="settings">
+      <div class="settings-head" id="settingsHead">
+        <div><b>模型设置</b><span class="hint">密钥仅保存在当前浏览器会话，只发往所选服务商，不进入代码仓库</span></div>
+        <button class="btn btn-sm btn-ghost" id="toggleSettingsBtn">收起</button>
+      </div>
+      <div class="settings-body" id="settingsBody">
+        <div class="field-row">
+          <label>服务商</label>
+          <select id="providerSelect">
+            <option value="deepseek">DeepSeek（推荐）</option>
+            <option value="moonshot">Moonshot Kimi</option>
+            <option value="siliconflow">SiliconFlow 硅基流动</option>
+            <option value="custom">自定义 OpenAI 兼容</option>
+          </select>
+          <label>模型</label>
+          <input id="modelInput" type="text" value="deepseek-chat" style="max-width:230px">
+        </div>
+        <div class="field-row">
+          <label>API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="填入你自己的 API Key（sk-...），仅存本次会话">
+        </div>
+        <div class="field-row" id="baseUrlRow" style="display:none">
+          <label>接口地址</label>
+          <input id="baseUrlInput" type="text" placeholder="https://.../chat/completions">
+        </div>
+        <div class="settings-foot">
+          <span id="keyState">未填写密钥 —— 可点「演示草稿」先看核对流程</span>
+          <button class="btn btn-sm btn-ghost" id="clearKeyBtn">清除密钥</button>
+        </div>
       </div>
     </div>
 
@@ -355,14 +425,19 @@
       </div>
     </div>
 
+    <div class="gen-status" id="genStatus"></div>
+
     <div class="pane-scroll" id="workScroll">
       <div class="empty" id="emptyState">
         <div class="icon">✎</div>
-        <h3>先生成一版科普文案</h3>
-        <p>草稿基于论文真实数字（331人、171人、96.3%、88.9%、93.7%）改写，并刻意混入常见生成偏差：把满意度写成"提升幅度"、自行合计样本量、扩大适用人群、把在线公开时间写成正式发表时间。<br>请点击文案中带下划线的标记，逐条点回左侧原文核对。</p>
-        <button class="btn btn-primary" id="generateBtn2">生成科普文案</button>
+        <h3>用大模型生成一版科普文案</h3>
+        <p>在上方填入你自己的模型 API Key，点击右上角「大模型生成科普文案」；模型会基于左侧原文实时生成文案与断言标注，并直接接入下方的核对链路。<br>没有密钥也可点「演示草稿」体验完整流程。</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="generateBtn2">大模型生成科普文案</button>
+          <button class="btn" id="demoBtn2">演示草稿</button>
+        </div>
         <div class="steps">
-          <div class="step"><b>1</b>生成文案</div>
+          <div class="step"><b>1</b>大模型生成</div>
           <div class="step"><b>2</b>点标记回原文</div>
           <div class="step"><b>3</b>看核对结论</div>
           <div class="step"><b>4</b>采用建议出定稿</div>
@@ -410,8 +485,8 @@ const SENTENCES = [
   "结论 学生对专业实习课程化改革的满意度较高，认为可提升综合实践效能；今后应立足公共卫生岗位实际需求，持续完善优化专业实习教学体系，提升应用型公共卫生专业人才培养质量。"
 ];
 
-// 断言清单：数字 / 适用人群
-const CLAIMS = [
+// 预置演示草稿（无密钥时可用）
+const DEMO_CLAIMS = [
   {
     id: "C1", cat: "适用人群", text: "新疆医科大学公共卫生学院预防医学专业本科生", anchor: "S2", verdict: "ok",
     ref: "摘要第 2 句（另见第 1 句）", quote: "选取新疆医科大学公共卫生学院2020和2021级各3个班共331人为改革实验组……",
@@ -492,8 +567,7 @@ const CLAIMS = [
   }
 ];
 
-// 草稿分块：字符串 或 {claim: id}
-const DRAFT = [
+const DEMO_DRAFT = [
   [
     "《预防医学专业本科生专业实习课程化改革效果分析》一文，以 ",
     {claim: "C1"},
@@ -531,14 +605,49 @@ const DRAFT = [
   ]
 ];
 
-const claimMap = Object.fromEntries(CLAIMS.map(c => [c.id, c]));
-let state = {
-  generated: false,
-  active: null,
-  status: {},       // id -> pending | ok | warn | err | fixed
-  applied: {},      // id -> true
-  final: false
+// 运行时数据（演示草稿或大模型生成结果）
+let CLAIMS = DEMO_CLAIMS.slice();
+let DRAFT = DEMO_DRAFT;
+let DRAFT_TITLE = "实习课\"课程化\"后，预防医学本科生满意度有多少？";
+let claimMap = Object.fromEntries(CLAIMS.map(c => [c.id, c]));
+let sourceMode = "demo";
+
+const PROVIDERS = {
+  deepseek:   { label: "DeepSeek",       baseUrl: "https://api.deepseek.com/chat/completions",       model: "deepseek-chat" },
+  moonshot:   { label: "Moonshot Kimi",  baseUrl: "https://api.moonshot.cn/v1/chat/completions",     model: "moonshot-v1-8k" },
+  siliconflow:{ label: "SiliconFlow",    baseUrl: "https://api.siliconflow.cn/v1/chat/completions",  model: "Qwen/Qwen2.5-7B-Instruct" },
+  custom:     { label: "自定义",          baseUrl: "",                                              model: "" }
 };
+
+const VALID_ANCHORS = new Set(["S1","S2","S3","S4","S5","S6","M1","M2","M3"]);
+
+const SYSTEM_PROMPT = `你是一个严谨的医学科普文案助手，同时负责为文案中的每一个「数字」和「适用人群」断言提供可点回原文核对的标注。
+
+【唯一可引用的原文（不得编造原文以外的事实或数字）】
+题名：预防医学专业本科生专业实习课程化改革效果分析
+作者：孙红光、戴江红、杨浩峰、马艳、卢耀勤、王茜、苏德奇（通讯作者：苏德奇）
+单位：新疆医科大学公共卫生学院；乌鲁木齐市疾病预防控制中心；新疆维吾尔自治区疾病预防控制中心
+DOI：10.13215/j.cnki.jbyfkztb.2605003
+在线公开：2026-09-15 09:35（知网平台在线公开时间，不代表文献的发表时间）
+基金资助：新疆医科大学教育研究和教学改革项目（YG2024020）
+${SENTENCES.map((s, i) => "S" + (i + 1) + ": " + s).join("\n")}
+
+【输出格式】只输出一个合法 JSON 对象，不要 Markdown 代码块，不要额外解释：
+{
+  "title": "科普文案标题",
+  "blocks": [
+    ["段落普通文字", {"claim": {"text": "文案中的断言短语", "cat": "数字或适用人群", "anchor": "S1~S6/M1~M3 或 null", "verdict": "ok或warn或err", "ref": "定位说明", "quote": "对应原文摘录", "reason": "核对说明", "fix": "建议改法，无需修改则为 null"}}, "后续文字"]
+  ]
+}
+
+【硬性要求】
+1. blocks 是段落数组，每段是字符串与 {"claim": {...}} 对象的混合数组；普通文字片段注意空格与标点，使拼接后的文案通顺。
+2. 文案中出现的每一个具体数字和每一个适用人群表述都必须包装成 claim；cat 只能是「数字」或「适用人群」；anchor 只能取 S1~S6、M1~M3 或 null（原文确实没有依据时用 null）。
+3. 为了让「点回原文核对」的演示效果可见，请在最后一段自然混入 1 处数字误用（例如把「总体带教满意度为96.3%」误写成「满意度提升了96.3%」）和 1 处适用人群扩大（例如「所有医学生及社会公众」），并在这两条 claim 中如实标注 verdict="err"、给出 fix 建议；再保留 1 处 verdict="warn" 的谨慎表述（如自行合计 502 人或把在线公开时间写成正式发表）。其余 claim 必须与原文一致，verdict="ok"。
+4. 所有 verdict、ref、quote、reason、fix 均须基于上面的原文，不得虚构统计结果。
+5. 输出语言为简体中文，文案风格面向医学生与医学教育研究者，通俗易懂但不夸大。`;
+
+const USER_PROMPT = "请基于以上论文原文，生成一版科普文案及可点回原文核对的 claim 标注，严格按系统要求的 JSON 格式输出。";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
@@ -548,6 +657,13 @@ function initSource() {
     `<div class="sentence" id="S${i+1}"><span class="idx">S${i+1}</span>${esc(s)}</div>`
   ).join("");
 }
+
+function setStatus(msg, kind = "info", loading = false) {
+  const el = $("genStatus");
+  el.className = "gen-status show " + kind;
+  el.innerHTML = (loading ? '<span class="spinner"></span>' : "") + esc(msg);
+}
+function clearStatus() { $("genStatus").className = "gen-status"; $("genStatus").innerHTML = ""; }
 
 function resetState() {
   state = { generated: false, active: null, status: {}, applied: {}, final: false };
@@ -559,15 +675,17 @@ function resetState() {
   $("finalBtn").disabled = true;
   $("stagePill").textContent = "待生成";
   $("sourceMiss").classList.remove("show");
+  clearStatus();
   document.querySelectorAll(".active").forEach(el => el.classList.remove("active"));
 }
 
-function generate() {
-  state.generated = true;
-  state.active = null;
-  state.status = {};
-  state.applied = {};
-  state.final = false;
+function startDraft(claims, draft, title, mode, statusMsg) {
+  CLAIMS = claims;
+  DRAFT = draft;
+  DRAFT_TITLE = title;
+  claimMap = Object.fromEntries(CLAIMS.map(c => [c.id, c]));
+  sourceMode = mode;
+  state = { generated: true, active: null, status: {}, applied: {}, final: false };
   $("emptyState").style.display = "none";
   $("draftArea").style.display = "";
   $("toolbar").style.display = "";
@@ -581,7 +699,137 @@ function generate() {
   renderChecklist();
   renderStats();
   $("workScroll").scrollTop = 0;
+  if (statusMsg) setStatus(statusMsg, "ok"); else clearStatus();
 }
+
+function loadDemo() {
+  startDraft(DEMO_CLAIMS.slice(), DEMO_DRAFT, "实习课\"课程化\"后，预防医学本科生满意度有多少？",
+    "demo", "已载入预置演示草稿（含 13 项核对断言），点击文案标记即可点回原文核对。");
+}
+
+// ===== 模型配置 =====
+function loadConfigUI() {
+  const provider = localStorage.getItem("pcc_provider") || "deepseek";
+  if (PROVIDERS[provider]) $("providerSelect").value = provider;
+  $("modelInput").value = localStorage.getItem("pcc_model") || PROVIDERS[provider].model;
+  $("baseUrlInput").value = localStorage.getItem("pcc_baseUrl") || PROVIDERS[provider].baseUrl;
+  $("apiKeyInput").value = sessionStorage.getItem("pcc_apiKey") || "";
+  updateBaseUrlRow();
+  updateKeyState();
+}
+function updateBaseUrlRow() {
+  $("baseUrlRow").style.display = $("providerSelect").value === "custom" ? "" : "none";
+}
+function updateKeyState() {
+  const k = $("apiKeyInput").value.trim();
+  const el = $("keyState");
+  if (k) {
+    el.textContent = "已就绪（密钥仅存本次会话，结尾 " + k.slice(-4) + "）";
+    el.className = "ready";
+  } else {
+    el.textContent = "未填写密钥 —— 可点「演示草稿」先看核对流程";
+    el.className = "";
+  }
+}
+function getConfig() {
+  const p = $("providerSelect").value;
+  return {
+    provider: p,
+    baseUrl: p === "custom" ? $("baseUrlInput").value.trim() : PROVIDERS[p].baseUrl,
+    model: $("modelInput").value.trim(),
+    apiKey: $("apiKeyInput").value.trim()
+  };
+}
+
+function parseJSONLoose(raw) {
+  let s = String(raw || "").trim();
+  s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const start = s.indexOf("{"), end = s.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("模型未返回 JSON 对象");
+  return JSON.parse(s.slice(start, end + 1));
+}
+
+function normalizeGenerated(obj) {
+  if (!obj || !Array.isArray(obj.blocks) || obj.blocks.length === 0) {
+    throw new Error("模型返回的 blocks 不是非空数组");
+  }
+  const claims = [];
+  const draft = obj.blocks.map(block => {
+    if (!Array.isArray(block)) return [String(block || "")];
+    return block.map(part => {
+      if (typeof part === "string") return esc(part);
+      if (part && typeof part === "object" && part.claim) {
+        const c = part.claim;
+        const id = "L" + (claims.length + 1);
+        const norm = {
+          id,
+          cat: c.cat === "适用人群" ? "适用人群" : "数字",
+          text: String(c.text || "").trim(),
+          anchor: VALID_ANCHORS.has(c.anchor) ? c.anchor : null,
+          verdict: ["ok", "warn", "err"].includes(c.verdict) ? c.verdict : "ok",
+          ref: String(c.ref || "模型标注").trim(),
+          quote: String(c.quote || "（模型未提供原文摘录，请点回原文核对）").trim(),
+          reason: String(c.reason || "请对照左侧原文核实该表述。").trim(),
+          fix: (c.fix && String(c.fix).trim()) ? String(c.fix).trim() : null
+        };
+        if (!norm.text) throw new Error("存在空的断言文本");
+        claims.push(norm);
+        return { claim: id };
+      }
+      return esc(String(part || ""));
+    });
+  });
+  if (claims.length === 0) throw new Error("模型没有生成任何可核对的数字或适用人群标记");
+  return { claims, draft, title: String(obj.title || "大模型生成的科普文案").trim() };
+}
+
+async function generateWithLLM() {
+  const cfg = getConfig();
+  if (!cfg.apiKey) {
+    setStatus("请先在「模型设置」中填入你自己的 API Key，或点「演示草稿」查看核对流程。", "err");
+    $("settingsBody").classList.remove("collapsed");
+    $("toggleSettingsBtn").textContent = "收起";
+    $("apiKeyInput").focus();
+    return;
+  }
+  if (!cfg.baseUrl || !cfg.model) {
+    setStatus("请填写接口地址与模型名称（或选择内置服务商预设）。", "err");
+    return;
+  }
+  const btnIds = ["generateBtn", "generateBtn2"];
+  btnIds.forEach(id => { $(id).disabled = true; });
+  setStatus("正在调用 " + PROVIDERS[cfg.provider].label + " / " + cfg.model + " 生成科普文案与核对标注…", "info", true);
+  try {
+    const res = await fetch(cfg.baseUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.apiKey },
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: 0.7,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: USER_PROMPT }
+        ]
+      })
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error("HTTP " + res.status + " — " + text.slice(0, 220));
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error("响应不是 JSON：" + text.slice(0, 160)); }
+    const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (!content) throw new Error("模型返回内容为空");
+    const generated = normalizeGenerated(parseJSONLoose(content));
+    startDraft(generated.claims, generated.draft, generated.title, "llm",
+      "✓ 已由 " + PROVIDERS[cfg.provider].label + " / " + cfg.model + " 实时生成 " + generated.claims.length +
+      " 条断言，点击标记即可点回原文核对。每次生成内容都会变化。");
+  } catch (e) {
+    setStatus("生成失败：" + e.message + "（可检查密钥/余额/模型名，或点「演示草稿」体验核对流程）", "err");
+  } finally {
+    btnIds.forEach(id => { $(id).disabled = false; });
+  }
+}
+
+let state = { generated: false, active: null, status: {}, applied: {}, final: false };
 
 function claimLabel(c) {
   const short = c.cat === "数字" ? "数字" : "人群";
@@ -590,8 +838,9 @@ function claimLabel(c) {
 
 function renderDraft() {
   const body = DRAFT.map(block => "<p>" + block.map(part => {
-    if (typeof part === "string") return esc(part);
+    if (typeof part === "string") return part;
     const c = claimMap[part.claim];
+    if (!c) return "";
     const st = state.status[c.id] || "pending";
     const text = (state.final && state.applied[c.id] && c.fix) ? c.fix : c.text;
     return `<span class="claim" data-claim="${c.id}" data-status="${st}" title="点回原文核对：${esc(c.cat)}">${esc(text)}${claimLabel(c)}</span>`;
@@ -599,12 +848,12 @@ function renderDraft() {
 
   const banner = state.final
     ? `<div class="final-banner"><b>✓ 已生成核对后定稿</b>已对 ${Object.keys(state.applied).length} 处存在偏差或需谨慎的表述采用原文建议修改；绿色标记表示已在题录与摘要中逐字核对。涉及原文口径与全文数据的结论仍建议在正式发布前查阅全文。</div>`
-    : `<div class="hint-bar">点击文案中带虚线下划线的 <b>数字</b> 或 <b>适用人群</b> 标记 → 左侧原文自动定位高亮 → 查看核对结论与修改建议。</div>`;
+    : `<div class="hint-bar">点击文案中带虚线下划线的 <b>数字</b> 或 <b>适用人群</b> 标记 → 左侧原文自动定位高亮 → 查看核对结论与修改建议。${sourceMode === "llm" ? "（本版由大模型实时生成）" : "（本版为预置演示草稿）"}</div>`;
 
   $("draftArea").innerHTML = `
     ${banner}
-    <h2 class="draft-title">实习课"课程化"后，预防医学本科生满意度有多少？</h2>
-    <div class="draft-meta">科普文案草稿 · 依据：孙红光等《预防医学专业本科生专业实习课程化改革效果分析》 · <a href="${CNKI_URL}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">知网原文 ↗</a></div>
+    <h2 class="draft-title">${esc(DRAFT_TITLE)}</h2>
+    <div class="draft-meta">科普文案${sourceMode === "llm" ? " · 大模型实时生成" : " · 演示草稿"} · 依据：孙红光等《预防医学专业本科生专业实习课程化改革效果分析》 · <a href="${CNKI_URL}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">知网原文 ↗</a></div>
     <div class="draft-body">${body}</div>
   `;
   $("draftArea").querySelectorAll(".claim").forEach(el => {
@@ -614,6 +863,7 @@ function renderDraft() {
 
 function selectClaim(id, scrollSource = true) {
   const c = claimMap[id];
+  if (!c) return;
   state.active = id;
   if (!state.status[id] || state.status[id] === "pending") {
     state.status[id] = c.verdict;
@@ -664,7 +914,7 @@ function showCheckCard(c) {
 
 function applyFix(id) {
   const c = claimMap[id];
-  if (!c.fix) return;
+  if (!c || !c.fix) return;
   state.applied[id] = true;
   state.status[id] = "fixed";
   renderDraft();
@@ -721,8 +971,39 @@ function renderChecklist() {
 }
 
 initSource();
-$("generateBtn").addEventListener("click", generate);
-$("generateBtn2").addEventListener("click", generate);
+loadConfigUI();
+
+$("providerSelect").addEventListener("change", () => {
+  const p = $("providerSelect").value;
+  if (PROVIDERS[p]) {
+    $("modelInput").value = PROVIDERS[p].model;
+    $("baseUrlInput").value = PROVIDERS[p].baseUrl;
+  }
+  localStorage.setItem("pcc_provider", p);
+  localStorage.setItem("pcc_model", $("modelInput").value);
+  localStorage.setItem("pcc_baseUrl", $("baseUrlInput").value);
+  updateBaseUrlRow();
+});
+$("modelInput").addEventListener("change", () => localStorage.setItem("pcc_model", $("modelInput").value.trim()));
+$("baseUrlInput").addEventListener("change", () => localStorage.setItem("pcc_baseUrl", $("baseUrlInput").value.trim()));
+$("apiKeyInput").addEventListener("input", () => {
+  sessionStorage.setItem("pcc_apiKey", $("apiKeyInput").value.trim());
+  updateKeyState();
+});
+$("clearKeyBtn").addEventListener("click", () => {
+  $("apiKeyInput").value = "";
+  sessionStorage.removeItem("pcc_apiKey");
+  updateKeyState();
+});
+$("toggleSettingsBtn").addEventListener("click", () => {
+  const collapsed = $("settingsBody").classList.toggle("collapsed");
+  $("toggleSettingsBtn").textContent = collapsed ? "展开" : "收起";
+});
+
+$("generateBtn").addEventListener("click", generateWithLLM);
+$("generateBtn2").addEventListener("click", generateWithLLM);
+$("demoBtn").addEventListener("click", loadDemo);
+$("demoBtn2").addEventListener("click", loadDemo);
 $("resetBtn").addEventListener("click", resetState);
 $("finalBtn").addEventListener("click", applyAll);
 $("applyOneBtn").addEventListener("click", () => state.active && applyFix(state.active));

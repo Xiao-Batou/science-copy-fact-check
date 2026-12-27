@@ -1,15 +1,17 @@
 # 科普文案 · 原文核对原型
 
-依据知网论文《健康中国战略下预防医学课程思政教学改革与实践》（刘惠宇等，承德医学院基础医学院，DOI: 10.15921/j.cnki.cyxb.2026.06.016）制作的交互原型。
+依据知网公开论文《预防医学专业本科生专业实习课程化改革效果分析》（孙红光等，新疆医科大学公共卫生学院等，DOI: 10.13215/j.cnki.jbyfkztb.2605003）制作的交互原型。
 
 ## 功能
-生成科普文案后，点击文案中的「数字」或「适用人群」标记，自动定位并高亮论文原文对应句，查看核对结论（一致 / 需谨慎 / 原文无依据）、原文摘录与修改建议，可逐条或一键采用建议生成定稿。
+生成科普文案后，点击文案中的「数字」或「适用人群」标记，自动定位并高亮论文原文对应句，展示核对结论（一致 / 需谨慎 / 原文无依据或超出范围）、原文摘录与修改建议，可逐条或一键采用建议生成定稿。
+
+## 核对基准
+- 真实数据锚点：实验组 2020/2021 级各 3 个班共 331 人；对照组 2019 级 3 个班共 171 人；总体带教满意度 96.3% vs 88.9%（P<0.05）；课程化改革总体满意度 93.7%；技能操作成绩均高于对照组（P<0.05）。
+- 适用人群：新疆医科大学公共卫生学院预防医学专业本科生（2019—2021 级），不可外推为其他专业或社会公众。
+- 原型刻意混入常见生成偏差用于演示：把「满意度为 96.3%」误写为「提升了 96.3%」、自行合计 502 人、扩大适用人群、把在线公开时间写成正式发表时间；并标注原文「实验组含两级、结果只标 2021 级」的口径不一致。
 
 ## 使用
-直接用浏览器打开  即可，无需构建或依赖。若启用 GitHub Pages，仓库 Settings → Pages → Deploy from a branch → main 即可访问。
-
-## 核对基准说明
-本原型以知网公开题录页与摘要为核对基准（全文需机构权限）。摘要中的数字仅为框架性表述（三全育人、三位一体、四维五融、三维实施路径、2021—2022年度基金），无样本量与百分比；适用人群限定临床医学专业 / 临床医学生。草稿中刻意埋入编造数字、扩大适用人群、把在线公开时间写成正式发表时间等常见偏差用于演示。
+直接用浏览器打开  即可，无需构建或依赖。GitHub Pages 已启用（main 分支根目录）。
 
 ## 原文链接
-https://kns.cnki.net/kcms2/article/abstract?v=6_6FmTHiC_N9FmMFJ8fBUDohSVZUEyDhgfEnUixMp8IPSCyyjutJjQ3eTmlCYrYt-mLt0Ilr6jNAjmWzTbfNxU2_wzklkvI9sVuoydB-mHI5cmq-HrwL4OjEQxIsFpnnynY-kmqi_Tw4gihBIMSIHRQS-BCnfZTG&uniplatform=NZKPT
+https://kns.cnki.net/kcms2/article/abstract?v=6_6FmTHiC_O5HUlQAIUDBNQkd1CAfOtLWY8Kt5oCuopjHcCLI3F8ycc2owrzXzZ4g5gRuhbgrhft6MeQVXKm_U0BMWEXpwEzlJTtL8Jd1fVnheV743x9yd93_lnYHVnF-m5ImoSYkrinQfQ-86KLixvqnWAanpB7CEpJmxu0OlE=&uniplatform=NZKPT

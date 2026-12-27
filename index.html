@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>科普文案 · 原文核对原型</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #fafbfc;
+    --border: #e3e6eb;
+    --border-strong: #cdd3dc;
+    --text: #1e2430;
+    --text-2: #5b6472;
+    --text-3: #8a93a2;
+    --accent: #2f5fd0;
+    --accent-soft: #eaf0ff;
+    --ok: #16805a;
+    --ok-soft: #e7f7f0;
+    --warn: #b56a08;
+    --warn-soft: #fff4e2;
+    --err: #c8383c;
+    --err-soft: #fdecec;
+    --pending: #6c7483;
+    --pending-soft: #eef1f5;
+    --shadow: 0 1px 2px rgba(25,35,60,.04), 0 6px 20px rgba(25,35,60,.05);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, a { font: inherit; }
+  button { cursor: pointer; }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    letter-spacing: -.5px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.2px; }
+  .brand .sub { color: var(--text-3); font-size: 12px; margin-top: 1px; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text); padding: 7px 13px; border-radius: 8px;
+    font-size: 13px; font-weight: 550; transition: .15s ease;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #244fb5; border-color: #244fb5; color: #fff; }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-ghost { border-color: transparent; color: var(--text-2); }
+  .btn-ghost:hover { background: var(--pending-soft); border-color: transparent; color: var(--text); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .notice {
+    background: #f0f4ff; border-bottom: 1px solid #dce5fb;
+    color: #3b5180; font-size: 12.5px; padding: 9px 24px;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .notice b { color: #25417d; }
+  .app {
+    display: grid; grid-template-columns: minmax(340px, 44%) minmax(420px, 56%);
+    gap: 16px; padding: 16px 20px 20px; height: calc(100vh - 118px);
+    min-height: 620px;
+  }
+  .pane {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .pane-head {
+    padding: 13px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface-2); flex-shrink: 0;
+  }
+  .pane-title { font-weight: 650; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+    background: var(--pending-soft); color: var(--text-2);
+  }
+  .pane-scroll { overflow-y: auto; padding: 18px 20px 28px; flex: 1; min-height: 0; }
+  .pane-scroll::-webkit-scrollbar { width: 7px; }
+  .pane-scroll::-webkit-scrollbar-thumb { background: #d7dce5; border-radius: 99px; }
+
+  /* 原文 */
+  .paper-title {
+    font-family: "Songti SC", "SimSun", Georgia, serif;
+    font-size: 19px; font-weight: 700; line-height: 1.45; margin: 0 0 8px;
+  }
+  .paper-authors { color: var(--text-2); font-size: 13px; margin-bottom: 3px; }
+  .paper-org { color: var(--text-3); font-size: 12.5px; margin-bottom: 12px; }
+  .meta-grid {
+    display: grid; grid-template-columns: 76px 1fr; row-gap: 6px; column-gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 11px 13px; font-size: 12.5px;
+  }
+  .meta-grid .k { color: var(--text-3); }
+  .meta-grid .v { color: var(--text); word-break: break-word; }
+  .meta-anchor { border-radius: 5px; transition: background .25s, box-shadow .25s; padding: 1px 3px; margin: -1px -3px; }
+  .meta-anchor.flash { background: #ffeeb8; box-shadow: 0 0 0 3px rgba(245,190,64,.24); }
+  .section-label {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--text-3);
+    text-transform: uppercase; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .sentence {
+    position: relative; padding: 8px 11px; margin: 0 -11px 6px; border-radius: 8px;
+    color: #2d3442; font-size: 13.5px; line-height: 1.85;
+    border-left: 2px solid transparent; transition: background .25s, border-color .25s;
+  }
+  .sentence:hover { background: #f7f9fc; }
+  .sentence .idx {
+    display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--text-3);
+    background: var(--pending-soft); border-radius: 4px; padding: 0 5px; margin-right: 6px;
+    vertical-align: 1px; user-select: none;
+  }
+  .sentence.active {
+    background: #fff8e4; border-left-color: #e8a72c;
+    box-shadow: 0 0 0 1px #f7dfa8;
+  }
+  .sentence.active .idx { background: #f7dfa8; color: #8a5a08; }
+  .source-miss {
+    background: var(--err-soft); border: 1px solid #f4c9ca; color: #8f2a2e;
+    border-radius: 8px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 10px;
+    display: none;
+  }
+  .source-miss.show { display: block; }
+
+  /* 工作台 */
+  .toolbar {
+    padding: 11px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    flex-shrink: 0; background: var(--surface);
+  }
+  .stats { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-2); flex-wrap: wrap; }
+  .stat b { color: var(--text); font-size: 14px; font-weight: 700; }
+  .stat.ok b { color: var(--ok); }
+  .stat.err b { color: var(--err); }
+  .stat.warn b { color: var(--warn); }
+  .legend { display: flex; gap: 10px; font-size: 11.5px; color: var(--text-3); flex-wrap: wrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: 1px; }
+  .dot.pending { background: var(--pending); }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--err); }
+
+  .empty {
+    text-align: center; padding: 70px 24px; color: var(--text-3);
+  }
+  .empty .icon {
+    width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; font-size: 24px;
+  }
+  .empty h3 { margin: 0 0 6px; color: var(--text); font-size: 15px; }
+  .empty p { margin: 0 0 18px; font-size: 13px; }
+  .steps { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .step {
+    font-size: 12px; color: var(--text-2); background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+  }
+  .step b { color: var(--accent); margin-right: 4px; }
+
+  .draft-title {
+    font-size: 17px; font-weight: 700; line-height: 1.5; margin: 0 0 4px;
+  }
+  .draft-meta { font-size: 12px; color: var(--text-3); margin-bottom: 14px; }
+  .draft-body p { margin: 0 0 13px; color: #2b3240; font-size: 14px; line-height: 1.95; }
+  .claim {
+    position: relative; cursor: pointer; border-radius: 5px; padding: 1px 3px;
+    margin: 0 -1px; border-bottom: 2px dotted #9aa8c4;
+    transition: background .15s, border-color .15s, box-shadow .15s;
+    white-space: normal;
+  }
+  .claim:hover { background: var(--accent-soft); border-bottom-color: var(--accent); }
+  .claim .tag {
+    font-size: 10px; font-weight: 700; line-height: 1; padding: 2px 4px; border-radius: 4px;
+    vertical-align: 2px; margin-left: 3px; letter-spacing: 0;
+    color: var(--pending); background: var(--pending-soft);
+  }
+  .claim[data-status="ok"] { border-bottom-color: #86c9ad; background: #f2fbf7; }
+  .claim[data-status="ok"] .tag { color: var(--ok); background: var(--ok-soft); }
+  .claim[data-status="warn"] { border-bottom-color: #e8b76e; background: #fff9ee; }
+  .claim[data-status="warn"] .tag { color: var(--warn); background: var(--warn-soft); }
+  .claim[data-status="err"] { border-bottom-color: #e39497; background: #fff3f3; }
+  .claim[data-status="err"] .tag { color: var(--err); background: var(--err-soft); }
+  .claim[data-status="fixed"] { border-bottom-color: #86c9ad; background: #f2fbf7; }
+  .claim[data-status="fixed"] .tag { color: var(--ok); background: var(--ok-soft); }
+  .claim.active { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+
+  .hint-bar {
+    margin-top: 8px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
+    background: #f0f4ff; color: #3b5180; border: 1px solid #dce5fb;
+  }
+  .final-banner {
+    background: var(--ok-soft); border: 1px solid #b8e5d2; color: #126646;
+    border-radius: 9px; padding: 10px 13px; font-size: 12.5px; margin-bottom: 14px;
+  }
+  .final-banner b { display: block; margin-bottom: 2px; font-size: 13px; }
+
+  .check-card {
+    margin: 16px 18px 0; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface-2); overflow: hidden; display: none; flex-shrink: 0;
+    box-shadow: 0 3px 12px rgba(25,35,60,.06);
+  }
+  .check-card.show { display: block; }
+  .check-card .strip { height: 4px; background: var(--accent); }
+  .check-card[data-verdict="ok"] .strip { background: var(--ok); }
+  .check-card[data-verdict="warn"] .strip { background: var(--warn); }
+  .check-card[data-verdict="err"] .strip { background: var(--err); }
+  .check-inner { padding: 13px 15px; }
+  .check-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .check-top .vc { font-weight: 700; font-size: 13.5px; }
+  .check-card[data-verdict="ok"] .vc { color: var(--ok); }
+  .check-card[data-verdict="warn"] .vc { color: var(--warn); }
+  .check-card[data-verdict="err"] .vc { color: var(--err); }
+  .check-top .cat { font-size: 11px; color: var(--text-3); background: var(--surface); border: 1px solid var(--border); padding: 2px 7px; border-radius: 99px; }
+  .check-claim { font-size: 13px; font-weight: 650; margin-bottom: 8px; }
+  .check-row { font-size: 12.5px; color: var(--text-2); margin-bottom: 6px; }
+  .check-row .lbl { color: var(--text-3); font-weight: 600; margin-right: 6px; }
+  .check-quote {
+    background: var(--surface); border-left: 3px solid var(--border-strong);
+    padding: 7px 10px; border-radius: 0 6px 6px 0; color: var(--text);
+    font-size: 12.5px; margin: 6px 0 8px;
+  }
+  .check-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+  .checklist-wrap {
+    padding: 14px 18px 18px; border-top: 1px solid var(--border);
+    background: var(--surface-2); flex-shrink: 0;
+    max-height: 230px; display: flex; flex-direction: column;
+  }
+  .checklist-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; font-size: 12.5px; font-weight: 650;
+  }
+  .checklist-head span { color: var(--text-3); font-weight: 500; font-size: 11.5px; }
+  .checklist { overflow-y: auto; display: grid; gap: 5px; }
+  .cl-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 9px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+    font-size: 12px; cursor: pointer; text-align: left; width: 100%; color: var(--text);
+  }
+  .cl-item:hover { border-color: var(--accent); }
+  .cl-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .cl-item .st { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; flex-shrink: 0; }
+  .st.pending { background: var(--pending-soft); color: var(--pending); }
+  .st.ok, .st.fixed { background: var(--ok-soft); color: var(--ok); }
+  .st.warn { background: var(--warn-soft); color: var(--warn); }
+  .st.err { background: var(--err-soft); color: var(--err); }
+  .cl-item .txt { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cl-item .ct { font-size: 10.5px; color: var(--text-3); flex-shrink: 0; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .pane { min-height: 460px; }
+    .checklist-wrap { max-height: none; }
+  }
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">核</div>
+    <div>
+      <h1>科普文案 · 原文核对原型</h1>
+      <div class="sub">生成后点回论文原文，逐条核对「数字」与「适用人群」</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a class="btn" href="https://kns.cnki.net/kcms2/article/abstract?v=6_6FmTHiC_N9FmMFJ8fBUDohSVZUEyDhgfEnUixMp8IPSCyyjutJjQ3eTmlCYrYt-mLt0Ilr6jNAjmWzTbfNxU2_wzklkvI9sVuoydB-mHI5cmq-HrwL4OjEQxIsFpnnynY-kmqi_Tw4gihBIMSIHRQS-BCnfZTG&amp;uniplatform=NZKPT" target="_blank" rel="noopener">打开知网原文 ↗</a>
+    <button class="btn btn-ghost" id="resetBtn">重置</button>
+    <button class="btn btn-primary" id="generateBtn">生成科普文案</button>
+  </div>
+</header>
+
+<div class="notice">
+  <span>ℹ</span>
+  <div>本原型使用知网公开<b>题录页与摘要</b>作为核对基准（全文需机构权限）。摘要中的"数字"仅为框架性表述（三全育人 / 三位一体 / 四维五融 / 三维实施路径），<b>无样本量、百分比等量化数据</b>；"适用人群"限定于<b>临床医学专业 / 临床医学生</b>。凡涉及全文数据的断言，一律标为「原文无依据」并提示查全文。</div>
+</div>
+
+<div class="app">
+  <!-- 左：原文 -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="pane-title">原文依据 <span class="pill">知网题录 + 摘要</span></div>
+      <span style="font-size:11.5px;color:var(--text-3)">点击文案标记可定位到句</span>
+    </div>
+    <div class="pane-scroll" id="sourceScroll">
+      <div class="source-miss" id="sourceMiss">⚠ 在已获取的题录与摘要中<b>未检得对应依据</b>。该断言可能来自全文数据或属于生成偏差，需查阅论文全文核实，不应直接用于科普发布。</div>
+
+      <h2 class="paper-title">健康中国战略下预防医学课程思政教学改革与实践</h2>
+      <div class="paper-authors">刘惠宇 · 赵秀荣 · 刘英文 · 王玲玲 · 张凤英 · 毛淑芳（通讯作者：赵秀荣）</div>
+      <div class="paper-org">承德医学院基础医学院</div>
+
+      <div class="meta-grid">
+        <div class="k">DOI</div><div class="v meta-anchor" id="M3">10.15921/j.cnki.cyxb.2026.06.016</div>
+        <div class="k">在线公开</div><div class="v meta-anchor" id="M4">2026-12-24 17:43（知网平台在线公开时间，不代表文献的发表时间）</div>
+        <div class="k">基金资助</div><div class="v meta-anchor" id="M2">2021—2022年度河北省高等教育教学改革研究与实践项目（2021GJJG316）；承德医学院课程思政专项（重点项目）（20210004）</div>
+        <div class="k">关键词</div><div class="v">健康中国；临床医学；预防医学；课程思政；教学改革；医防融合</div>
+        <div class="k">专辑 / 专题</div><div class="v">医药卫生科技；社会科学Ⅱ辑 / 医学教育与医学边缘学科；高等教育</div>
+        <div class="k">分类号</div><div class="v">G641; R-4</div>
+      </div>
+
+      <div class="section-label">摘要 · 逐句锚点</div>
+      <div id="abstractSentences"></div>
+
+      <div class="section-label">核对说明</div>
+      <div style="font-size:12.5px;color:var(--text-2);line-height:1.85">
+        题录页未展示期刊名称、卷期与页码，也未提供样本量、成绩提升幅度等统计结果。因此本原型的核对结论分为三档：<b style="color:var(--ok)">核对一致</b>（原文可逐字定位）、<b style="color:var(--warn)">表述需谨慎</b>（原文有相关表述但被过度推论）、<b style="color:var(--err)">原文无依据 / 超出范围</b>（已公开内容不支持，需查全文或删除）。
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：工作台 -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="pane-title">科普文案工作台 <span class="pill" id="stagePill">待生成</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" id="finalBtn" disabled>一键采用建议并生成定稿</button>
+      </div>
+    </div>
+
+    <div class="toolbar" id="toolbar" style="display:none">
+      <div class="stats" id="stats"></div>
+      <div class="legend">
+        <span><i class="dot pending"></i>待核对</span>
+        <span><i class="dot ok"></i>一致</span>
+        <span><i class="dot warn"></i>需谨慎</span>
+        <span><i class="dot err"></i>无依据/超范围</span>
+      </div>
+    </div>
+
+    <div class="pane-scroll" id="workScroll">
+      <div class="empty" id="emptyState">
+        <div class="icon">✎</div>
+        <h3>先生成一版科普文案</h3>
+        <p>草稿中刻意保留了常见的生成偏差：编造数字、扩大适用人群、把在线公开时间写成正式发表时间。<br>请点击文案中带下划线的标记，逐条点回左侧原文核对。</p>
+        <button class="btn btn-primary" id="generateBtn2">生成科普文案</button>
+        <div class="steps">
+          <div class="step"><b>1</b>生成文案</div>
+          <div class="step"><b>2</b>点标记回原文</div>
+          <div class="step"><b>3</b>看核对结论</div>
+          <div class="step"><b>4</b>采用建议出定稿</div>
+        </div>
+      </div>
+      <div id="draftArea" style="display:none"></div>
+    </div>
+
+    <div class="check-card" id="checkCard">
+      <div class="strip"></div>
+      <div class="check-inner">
+        <div class="check-top">
+          <div class="vc" id="ccVerdict"></div>
+          <div class="cat" id="ccCat"></div>
+        </div>
+        <div class="check-claim" id="ccClaim"></div>
+        <div class="check-row"><span class="lbl">定位</span><span id="ccRef"></span></div>
+        <div class="check-row"><span class="lbl">说明</span><span id="ccReason"></span></div>
+        <div class="check-quote" id="ccQuote"></div>
+        <div class="check-row" id="ccFixRow"><span class="lbl">建议改法</span><span id="ccFix"></span></div>
+        <div class="check-actions">
+          <button class="btn btn-sm btn-primary" id="applyOneBtn">采用该条建议修改</button>
+          <button class="btn btn-sm btn-ghost" id="closeCardBtn">收起</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="checklist-wrap" id="checklistWrap" style="display:none">
+      <div class="checklist-head">核对清单 <span>点击任一条可回到原文定位</span></div>
+      <div class="checklist" id="checklist"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CNKI_URL = "https://kns.cnki.net/kcms2/article/abstract?v=6_6FmTHiC_N9FmMFJ8fBUDohSVZUEyDhgfEnUixMp8IPSCyyjutJjQ3eTmlCYrYt-mLt0Ilr6jNAjmWzTbfNxU2_wzklkvI9sVuoydB-mHI5cmq-HrwL4OjEQxIsFpnnynY-kmqi_Tw4gihBIMSIHRQS-BCnfZTG&uniplatform=NZKPT";
+
+// 摘要逐句锚点（与知网题录页原文一致）
+const SENTENCES = [
+  "在健康中国战略深入实施与新医科建设推进的双重背景下,临床医学教育亟须培养兼具临床诊疗能力、公共卫生素养与高尚职业情操的复合型人才。",
+  "预防医学作为临床医学专业的核心基础课程,是塑造医学生“大健康观”和“预防为主”理念的关键载体。",
+  "针对当前临床医学生存在“重治疗、轻预防”的认知偏差,预防医学课程思政元素挖掘缺乏系统性且与专业知识融合生硬等问题,",
+  "本研究以“三全育人”理念为指导,结合“基础-临床-疾控”三位一体协同培养思路,构建适用于临床医学专业的预防医学课程思政“四维五融”教学模式。",
+  "通过课程内容重构、教学方法创新、师资队伍建设三维实施路径,结合典型教学实践案例落地,实现专业知识传授与价值引领的有机统一。",
+  "实践表明,该模式有效提升了学生对预防医学的重视程度与临床预防实践能力,强化了其社会责任感与职业使命感,为健康中国背景下临床医学人才培养提供了可复制的实践方案。"
+];
+
+// 断言清单：数字 / 适用人群
+const CLAIMS = [
+  {
+    id: "C1", cat: "数字", text: "「三全育人」", anchor: "S4", verdict: "ok",
+    ref: "摘要第 4 句", quote: "本研究以“三全育人”理念为指导……",
+    reason: "「三全育人」为原文明确使用的理念表述，可作为指导思想引用；注意它指全员、全过程、全方位育人，并非具体人数或量化指标。",
+    fix: null
+  },
+  {
+    id: "C2", cat: "数字", text: "「基础-临床-疾控」「三位一体」", anchor: "S4", verdict: "ok",
+    ref: "摘要第 4 句", quote: "结合“基础-临床-疾控”三位一体协同培养思路……",
+    reason: "「三位一体」对应基础、临床、疾控三个协同环节，与原文一致，不可额外增加或替换环节。",
+    fix: null
+  },
+  {
+    id: "C3", cat: "数字", text: "四维五融", anchor: "S4", verdict: "ok",
+    ref: "摘要第 4 句", quote: "构建适用于临床医学专业的预防医学课程思政“四维五融”教学模式。",
+    reason: "模式名称与原文一致。但摘要并未展开「四维」「五融」各指什么，科普时不要自行编造具体维度内容，需查全文。",
+    fix: null
+  },
+  {
+    id: "C4", cat: "适用人群", text: "临床医学专业", anchor: "S4", verdict: "ok",
+    ref: "摘要第 4 句（另见第 2 句）", quote: "构建适用于临床医学专业的预防医学课程思政“四维五融”教学模式。",
+    reason: "原文明确限定适用范围为「临床医学专业」，属于课程思政教学改革场景，不是面向社会公众的健康科普或临床诊疗建议。",
+    fix: null
+  },
+  {
+    id: "C5", cat: "数字", text: "课程内容重构、教学方法创新、师资队伍建设「三维实施路径」", anchor: "S5", verdict: "ok",
+    ref: "摘要第 5 句", quote: "通过课程内容重构、教学方法创新、师资队伍建设三维实施路径……",
+    reason: "「三维」与三项路径逐一对应，与原文一致。",
+    fix: null
+  },
+  {
+    id: "C6", cat: "数字", text: "2021—2022年度", anchor: "M2", verdict: "ok",
+    ref: "题录 · 基金资助", quote: "2021—2022年度河北省高等教育教学改革研究与实践项目（2021GJJG316）",
+    reason: "年度与项目编号均可在题录中逐字核对；这是课题资助年度，不等同于论文发表年份。",
+    fix: null
+  },
+  {
+    id: "C7", cat: "数字", text: "已于2026年正式发表", anchor: "M4", verdict: "warn",
+    ref: "题录 · 在线公开时间", quote: "2026-12-24 17:43（知网平台在线公开时间，不代表文献的发表时间）",
+    reason: "原文只给出「在线公开时间」，并明确注明不代表发表时间；题录页也未显示期刊卷期页码。写成「已正式发表」属于过度推论。",
+    fix: "于2026-12-24在知网在线公开（平台注明不代表发表时间）"
+  },
+  {
+    id: "C8", cat: "适用人群", text: "所有医学生及普通公众", anchor: "S4", verdict: "err",
+    ref: "摘要第 4 句、第 2 句", quote: "构建适用于临床医学专业的预防医学课程思政“四维五融”教学模式。",
+    reason: "适用人群被明显扩大：原文限定「临床医学专业」，且研究对象是医学生课程思政改革，不涉及护理、公共卫生其他专业，更不涉及普通公众。",
+    fix: "临床医学专业（课程改革场景，不宜外推为公众健康建议）"
+  },
+  {
+    id: "C9", cat: "数字", text: "项目共覆盖500名学生", anchor: null, verdict: "err",
+    ref: "题录与摘要均未检得", quote: "（无对应原文。摘要中没有任何样本量、班级数、人数统计。）",
+    reason: "典型 AI 编造数字。已公开的题录与摘要不含实践样本量，需查阅论文全文；未核实前必须删除或标注待查。",
+    fix: "摘要未披露教学实践的具体样本量"
+  },
+  {
+    id: "C10", cat: "数字", text: "实践后预防医学考核通过率提升30%", anchor: null, verdict: "err",
+    ref: "题录与摘要均未检得", quote: "（无对应原文。摘要第 6 句仅为定性描述，未给出任何百分比或分值。）",
+    reason: "典型 AI 编造效果数据。摘要只写「有效提升了学生对预防医学的重视程度与临床预防实践能力」，没有量化通过率，不能写成 30%。",
+    fix: "摘要仅作定性表述，称提升了学生的重视程度与临床预防实践能力"
+  },
+  {
+    id: "C11", cat: "适用人群", text: "临床医学生", anchor: "S3", verdict: "ok",
+    ref: "摘要第 3 句（另见第 6 句）", quote: "针对当前临床医学生存在“重治疗、轻预防”的认知偏差……",
+    reason: "「临床医学生」为原文用语，指该模式针对的认知偏差对象，与「临床医学专业」口径一致。",
+    fix: null
+  }
+];
+
+// 草稿分块：字符串 或 {claim: id}
+const DRAFT = [
+  [
+    "在「健康中国」战略与新医科建设背景下，临床医学教育正在从「会治病」走向「懂预防」。《健康中国战略下预防医学课程思政教学改革与实践》一文，提出了一套面向 ",
+    {claim: "C4"},
+    " 的预防医学课程改革方案。"
+  ],
+  [
+    "论文指出，预防医学是 ",
+    {claim: "C11"},
+    " 学习中的核心基础课程，承担塑造「大健康观」和「预防为主」理念的作用。针对部分学生「重治疗、轻预防」的认知偏差，研究以 ",
+    {claim: "C1"},
+    " 理念为指导，结合 ",
+    {claim: "C2"},
+    " 协同培养思路，构建了「",
+    {claim: "C3"},
+    "」教学模式，并通过 ",
+    {claim: "C5"},
+    " 落地。"
+  ],
+  [
+    "摘要称，该模式有效提升了学生对预防医学的重视程度与临床预防实践能力。课题受 ",
+    {claim: "C6"},
+    " 河北省高等教育教学改革研究与实践项目等资助，论文 ",
+    {claim: "C7"},
+    "。"
+  ],
+  [
+    "转化为科普传播口径时可写成：这套「四维五融」经验适合 ",
+    {claim: "C8"},
+    " 直接套用。",
+    {claim: "C9"},
+    "。",
+    {claim: "C10"},
+    "。"
+  ]
+];
+
+const claimMap = Object.fromEntries(CLAIMS.map(c => [c.id, c]));
+let state = {
+  generated: false,
+  active: null,
+  status: {},       // id -> pending | ok | warn | err | fixed
+  applied: {},      // id -> true
+  final: false
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+
+function initSource() {
+  $("abstractSentences").innerHTML = SENTENCES.map((s, i) =>
+    `<div class="sentence" id="S${i+1}"><span class="idx">S${i+1}</span>${esc(s)}</div>`
+  ).join("");
+}
+
+function resetState() {
+  state = { generated: false, active: null, status: {}, applied: {}, final: false };
+  $("emptyState").style.display = "";
+  $("draftArea").style.display = "none";
+  $("toolbar").style.display = "none";
+  $("checklistWrap").style.display = "none";
+  $("checkCard").classList.remove("show");
+  $("finalBtn").disabled = true;
+  $("stagePill").textContent = "待生成";
+  $("sourceMiss").classList.remove("show");
+  document.querySelectorAll(".active").forEach(el => el.classList.remove("active"));
+}
+
+function generate() {
+  state.generated = true;
+  state.active = null;
+  state.status = {};
+  state.applied = {};
+  state.final = false;
+  $("emptyState").style.display = "none";
+  $("draftArea").style.display = "";
+  $("toolbar").style.display = "";
+  $("checklistWrap").style.display = "";
+  $("checkCard").classList.remove("show");
+  $("finalBtn").disabled = false;
+  $("stagePill").textContent = "待核对";
+  $("sourceMiss").classList.remove("show");
+  document.querySelectorAll(".active").forEach(el => el.classList.remove("active"));
+  renderDraft();
+  renderChecklist();
+  renderStats();
+  $("workScroll").scrollTop = 0;
+}
+
+function claimLabel(c) {
+  const short = c.cat === "数字" ? "数字" : "人群";
+  return `<span class="tag">${short}</span>`;
+}
+
+function renderDraft() {
+  const badges = { pending: "待核对", ok: "一致", warn: "需谨慎", err: "无依据", fixed: "已修正" };
+  const body = DRAFT.map(block => "<p>" + block.map(part => {
+    if (typeof part === "string") return esc(part);
+    const c = claimMap[part.claim];
+    const st = state.status[c.id] || "pending";
+    const text = (state.final && state.applied[c.id] && c.fix) ? c.fix : c.text;
+    return `<span class="claim" data-claim="${c.id}" data-status="${st}" title="点回原文核对：${esc(c.cat)}">${esc(text)}${claimLabel(c)}</span>`;
+  }).join("") + "</p>").join("");
+
+  const banner = state.final
+    ? `<div class="final-banner"><b>✓ 已生成核对后定稿</b>已对 ${Object.keys(state.applied).length} 处存在问题的数字 / 适用人群表述采用原文建议修改；绿色标记表示已在题录与摘要中逐字核对。涉及全文数据的结论仍建议在正式发布前查阅全文。</div>`
+    : `<div class="hint-bar">点击文案中带虚线下划线的 <b>数字</b> 或 <b>适用人群</b> 标记 → 左侧原文自动定位高亮 → 查看核对结论与修改建议。</div>`;
+
+  $("draftArea").innerHTML = `
+    ${banner}
+    <h2 class="draft-title">预防医学课怎么改？一篇教学改革论文提出「四维五融」模式</h2>
+    <div class="draft-meta">科普文案草稿 · 依据：刘惠宇等《健康中国战略下预防医学课程思政教学改革与实践》 · <a href="${CNKI_URL}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">知网原文 ↗</a></div>
+    <div class="draft-body">${body}</div>
+  `;
+  $("draftArea").querySelectorAll(".claim").forEach(el => {
+    el.addEventListener("click", () => selectClaim(el.dataset.claim, true));
+  });
+}
+
+function selectClaim(id, scrollSource = true) {
+  const c = claimMap[id];
+  state.active = id;
+  if (!state.status[id] || state.status[id] === "pending") {
+    state.status[id] = c.verdict;
+  }
+  renderDraft();
+  renderChecklist();
+  renderStats();
+  showCheckCard(c);
+
+  document.querySelectorAll(".sentence.active, .meta-anchor.flash").forEach(el => el.classList.remove("active", "flash"));
+  $("sourceMiss").classList.remove("show");
+
+  if (c.anchor) {
+    const target = $(c.anchor);
+    if (target) {
+      target.classList.add(target.classList.contains("meta-anchor") ? "flash" : "active");
+      if (scrollSource) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  } else if (scrollSource) {
+    $("sourceMiss").classList.add("show");
+    $("sourceMiss").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function showCheckCard(c) {
+  const st = state.status[c.id] || c.verdict;
+  const titles = {
+    ok: "✓ 核对一致 · 原文可定位",
+    warn: "! 表述需谨慎 · 存在过度推论",
+    err: "✕ 原文无依据 / 超出适用范围",
+    fixed: "✓ 已按原文建议修正"
+  };
+  const shownStatus = (state.applied[c.id] && c.fix) ? "fixed" : st;
+  const card = $("checkCard");
+  card.classList.add("show");
+  card.dataset.verdict = shownStatus === "fixed" ? "ok" : shownStatus;
+  $("ccVerdict").textContent = titles[shownStatus];
+  $("ccCat").textContent = `${c.cat} · ${c.id}`;
+  $("ccClaim").textContent = `文案表述：「${c.text}」`;
+  $("ccRef").textContent = c.ref;
+  $("ccReason").textContent = c.reason;
+  $("ccQuote").textContent = c.quote;
+  $("ccFixRow").style.display = c.fix ? "" : "none";
+  $("ccFix").textContent = c.fix ? `「${c.fix}」` : "";
+  $("applyOneBtn").style.display = c.fix && !state.applied[c.id] ? "" : "none";
+  card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function applyFix(id) {
+  const c = claimMap[id];
+  if (!c.fix) return;
+  state.applied[id] = true;
+  state.status[id] = "fixed";
+  renderDraft();
+  renderChecklist();
+  renderStats();
+  showCheckCard(c);
+}
+
+function applyAll() {
+  CLAIMS.filter(c => c.fix).forEach(c => {
+    state.applied[c.id] = true;
+    state.status[c.id] = "fixed";
+  });
+  state.final = true;
+  $("stagePill").textContent = "已核对定稿";
+  renderDraft();
+  renderChecklist();
+  renderStats();
+  $("checkCard").classList.remove("show");
+  $("finalBtn").disabled = true;
+  $("workScroll").scrollTop = 0;
+}
+
+function renderStats() {
+  const vals = Object.values(state.status);
+  const checked = vals.filter(v => v !== "pending").length;
+  const ok = vals.filter(v => v === "ok" || v === "fixed").length;
+  const warn = vals.filter(v => v === "warn").length;
+  const err = vals.filter(v => v === "err").length;
+  const nums = CLAIMS.filter(c => c.cat === "数字").length;
+  const ppl = CLAIMS.filter(c => c.cat === "适用人群").length;
+  $("stats").innerHTML = `
+    <div class="stat">核对项 <b>${checked}/${CLAIMS.length}</b></div>
+    <div class="stat">数字 <b>${nums}</b> · 适用人群 <b>${ppl}</b></div>
+    <div class="stat ok">一致 <b>${ok}</b></div>
+    <div class="stat warn">需谨慎 <b>${warn}</b></div>
+    <div class="stat err">问题 <b>${err}</b></div>
+  `;
+}
+
+function renderChecklist() {
+  const labels = { pending: "待核对", ok: "一致", warn: "需谨慎", err: "无依据", fixed: "已修正" };
+  $("checklist").innerHTML = CLAIMS.map(c => {
+    const st = state.status[c.id] || "pending";
+    return `<button class="cl-item ${state.active === c.id ? "active" : ""}" data-id="${c.id}">
+      <span class="st ${st}">${labels[st]}</span>
+      <span class="txt">${esc(c.text)}</span>
+      <span class="ct">${c.cat}</span>
+    </button>`;
+  }).join("");
+  $("checklist").querySelectorAll(".cl-item").forEach(el => {
+    el.addEventListener("click", () => selectClaim(el.dataset.id, true));
+  });
+}
+
+initSource();
+$("generateBtn").addEventListener("click", generate);
+$("generateBtn2").addEventListener("click", generate);
+$("resetBtn").addEventListener("click", resetState);
+$("finalBtn").addEventListener("click", applyAll);
+$("applyOneBtn").addEventListener("click", () => state.active && applyFix(state.active));
+$("closeCardBtn").addEventListener("click", () => $("checkCard").classList.remove("show"));
+</script>
+</body>
+</html>
